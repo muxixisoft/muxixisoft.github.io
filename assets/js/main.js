@@ -1,5 +1,8 @@
 const SUPPORTED_LANGS = ['en', 'de', 'ja'];
 const STORAGE_KEY = 'muxixi_lang';
+const ANDROID_PLAY_URL =
+  'https://play.google.com/store/apps/details?id=com.muxixisoft.android.timercamera&referrer=utm_source%3Dhomepage%26utm_medium%3Dreferral';
+const IS_ANDROID_UA = /Android/i.test(navigator.userAgent || '');
 
 const SCREEN_SLUGS = [
   'screen-01-voice-shutter',
@@ -585,7 +588,11 @@ function applyLanguage(lang, { persist = false, syncUrl = false } = {}) {
   }
 
   for (const link of document.querySelectorAll('[data-ios-cta]')) {
-    link.setAttribute('href', bundle.iosUrl);
+    if (IS_ANDROID_UA && link.classList.contains('header-cta')) {
+      link.setAttribute('href', ANDROID_PLAY_URL);
+    } else {
+      link.setAttribute('href', bundle.iosUrl);
+    }
   }
 
   // Update 6 V2 showcase posters + localized captions
@@ -645,6 +652,11 @@ for (const btn of document.querySelectorAll('.lang-btn[data-lang]')) {
 const initialLang = detectInitialLang();
 if (initialLang !== 'en') {
   applyLanguage(initialLang, { persist: false, syncUrl: false });
+} else if (IS_ANDROID_UA) {
+  const headerCta = document.querySelector('.header-cta');
+  if (headerCta) {
+    headerCta.setAttribute('href', ANDROID_PLAY_URL);
+  }
 }
 
 // Native modal dialog lightbox for V2 posters
